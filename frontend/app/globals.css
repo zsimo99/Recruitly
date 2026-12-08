@@ -984,24 +984,6 @@ button { font: inherit; color: inherit; }
 .role-card small { color: var(--text-3); font-size: 12.5px; line-height: 1.4; }
 .role-card-check { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: var(--grad-btn); }
 
-.demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.demo-account {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border-2);
-  background: rgba(255, 255, 255, 0.02);
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--ease);
-}
-.demo-account:hover:not(:disabled) { border-color: rgba(167, 139, 250, 0.5); background: rgba(139, 92, 246, 0.06); transform: translateY(-1px); }
-.demo-account:disabled { opacity: 0.6; cursor: wait; }
-.demo-account strong { display: block; font-size: 13px; }
-.demo-account small { display: block; font-size: 12px; color: var(--text-3); }
-.demo-account svg:last-child { margin-left: auto; color: var(--text-3); flex-shrink: 0; }
 
 /* --------------------------------------------------------------------------
    App shell (dashboard)
@@ -1262,7 +1244,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 560px) {
   .container { padding: 0 18px; }
   .stats { grid-template-columns: minmax(0, 1fr); }
-  .role-cards, .demo-grid { grid-template-columns: minmax(0, 1fr); }
+  .role-cards { grid-template-columns: minmax(0, 1fr); }
   .auth-main { padding: 20px; }
   .hero { padding-top: calc(var(--header-h) + 44px); }
   .preview-stage { margin-top: 48px; }

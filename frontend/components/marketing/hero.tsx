@@ -3,8 +3,6 @@
 import { ArrowRight, Search } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { getDemoInfo } from '@/lib/api';
 import { ButtonLink, cls, EASE } from '../ui';
 import { Aurora } from './aurora';
 import { PipelinePreview } from './pipeline-preview';
@@ -12,11 +10,6 @@ import { PipelinePreview } from './pipeline-preview';
 const WORDS = ['Hiring,', 'beautifully', 'orchestrated.'];
 
 export function Hero() {
-  const [demo, setDemo] = useState(false);
-  useEffect(() => {
-    getDemoInfo().then((d) => setDemo(d.enabled));
-  }, []);
-
   const fade = (delay: number) => ({
     initial: { opacity: 0, y: 16 },
     animate: { opacity: 1, y: 0 },
@@ -60,13 +53,7 @@ export function Hero() {
           </ButtonLink>
         </motion.div>
         <motion.p className="hero-note" {...fade(0.74)}>
-          {demo ? (
-            <>
-              Just exploring? <Link href="/login#demo">Try the live demo</Link> — one click, no sign-up.
-            </>
-          ) : (
-            <>Free to sign up. Companies are verified before they can post.</>
-          )}
+          Free to sign up. Companies are verified before they can post.
         </motion.p>
       </div>
       <PipelinePreview />

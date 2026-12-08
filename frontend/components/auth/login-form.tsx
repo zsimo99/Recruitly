@@ -1,15 +1,15 @@
 'use client';
 
-import { ArrowRight, LoaderCircle, Mail, Sparkles } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, getDemoInfo, safeNext, type DemoInfo, type User } from '@/lib/api';
-import { ROLE_LABEL, useAuth } from '@/lib/auth';
+import { useState, type FormEvent } from 'react';
+import { api, safeNext, type User } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { firstName } from '@/lib/format';
 import { useToast } from '../toast';
-import { Alert, Avatar, Button, EASE, Input } from '../ui';
+import { Alert, Button, EASE, Input } from '../ui';
 import { PasswordInput } from './password-input';
 
 export function LoginForm() {
@@ -22,16 +22,6 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [demo, setDemo] = useState<DemoInfo | null>(null);
-  const demoRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    getDemoInfo().then((d) => {
-      setDemo(d);
-      if (d.enabled && window.location.hash === '#demo') setTimeout(() => demoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
-    });
-  }, []);
-
   async function login(creds: { email: string; password: string }, key: string) {
     setBusy(key);
     setError('');
@@ -63,24 +53,6 @@ export function LoginForm() {
           Sign in
         </Button>
       </form>
-
-      {demo?.enabled && demo.accounts && (
-        <motion.div ref={demoRef} id="demo" style={{ marginTop: 28 }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, ease: EASE }}>
-          <div className="divider"><Sparkles size={13} /> One-click demo</div>
-          <div className="demo-grid">
-            {demo.accounts.map((a) => (
-              <button key={a.email} type="button" className="demo-account" disabled={!!busy} onClick={() => login({ email: a.email, password: demo.password! }, a.email)}>
-                <Avatar name={a.name} size={34} />
-                <span className="truncate">
-                  <strong>{ROLE_LABEL[a.role]}</strong>
-                  <small className="truncate">{a.name}</small>
-                </span>
-                {busy === a.email ? <LoaderCircle size={16} className="spin" /> : <ArrowRight size={16} />}
-              </button>
-            ))}
-          </div>
-        </motion.div>
-      )}
 
       <p className="auth-switch">
         New to HireFlow? <Link className="link" href={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`}>Create an account</Link>

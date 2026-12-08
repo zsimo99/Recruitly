@@ -27,7 +27,7 @@
 docker compose up --build
 ```
 
-Open http://localhost:3000. The database starts with sample companies, jobs, candidates, applications and interviews. On the sign-in page you can log in to any of these accounts with one click:
+Open http://localhost:3000. The database starts with sample companies, jobs, candidates, applications and interviews, and you can sign in with any of these sample accounts:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -105,7 +105,6 @@ All routes are under `/api`. Send `Authorization: Bearer <token>` on every route
 | `POST /auth/register-company` | public | Company and owner sign-up |
 | `POST /auth/login` | public | Returns `{ token, user }` |
 | `GET /auth/me` | any | Current user, with their company and its approval status |
-| `GET /demo` | public | Demo accounts, when `DEMO_MODE` is on |
 | `GET /admin/companies?status=` | admin | Company sign-ups (`pending`, `approved`, `rejected`) |
 | `PATCH /admin/companies/:id` | admin | Approve or reject (`{ "status": "approved" }`) |
 | `GET /users`, `POST /users` | company | List or add recruiters |

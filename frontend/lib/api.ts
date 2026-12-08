@@ -23,7 +23,6 @@ export interface Application {
   id: string; jobId: string; candidateId: string; stage: Stage; coverLetter: string;
   cvOriginalName: string; createdAt: string; job?: Job; candidate?: User; interviews?: Interview[];
 }
-export interface DemoInfo { enabled: boolean; password?: string; accounts?: { role: Role; name: string; email: string }[] }
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -88,13 +87,6 @@ export async function downloadCv(app: Application) {
   const a = Object.assign(document.createElement('a'), { href: url, download: app.cvOriginalName });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-let demoPromise: Promise<DemoInfo> | null = null;
-/** Whether the backend runs in demo mode (cached for the session). */
-export function getDemoInfo() {
-  demoPromise ??= api<DemoInfo>('/demo').catch(() => ({ enabled: false }));
-  return demoPromise;
 }
 
 /** Only allow same-site relative redirects. */

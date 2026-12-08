@@ -201,7 +201,7 @@ const FEATURES = [
   { icon: Bell, title: 'Everyone stays in the loop', text: 'Automatic emails for new applications, stage changes, interviews and company approvals.', visual: <MailVisual /> },
   { icon: ShieldCheck, title: 'Verified companies only', text: 'New companies wait for an admin’s approval before they can post jobs or see candidates.', visual: <ApprovalVisual /> },
   { span: true, icon: Users, title: 'Built for every role', text: 'Platform admins, company owners, recruiters and candidates each get a workspace tailored to them — with access enforced by the API.', visual: <RolesVisual /> },
-  { icon: Container, title: 'Up in one command', text: 'Docker Compose starts Postgres, the NestJS API, the Next.js app and a mail catcher — demo data included.', visual: <TerminalVisual /> },
+  { icon: Container, title: 'Up in one command', text: 'Docker Compose starts Postgres, the NestJS API, the Next.js app and a mail catcher — sample data included.', visual: <TerminalVisual /> },
 ];
 
 export function Features() {
