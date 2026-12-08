@@ -46,7 +46,7 @@ export class InterviewsController {
   }
 
   /** Upcoming interviews: the company's for staff, the candidate's own otherwise. */
-  @Get('interviews')
+  @Roles(Role.Candidate, ...STAFF) @Get('interviews')
   upcoming(@CurrentUser() me: AuthUser) {
     const scope =
       me.role === Role.Candidate

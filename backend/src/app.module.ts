@@ -6,6 +6,7 @@ import { Application } from './applications/application.entity.js';
 import { ApplicationsModule } from './applications/applications.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuthGuard } from './common/auth.guard.js';
+import { CompaniesModule } from './companies/companies.module.js';
 import { Company } from './companies/company.entity.js';
 import { Interview } from './interviews/interview.entity.js';
 import { InterviewsModule } from './interviews/interviews.module.js';
@@ -31,6 +32,7 @@ import { UsersModule } from './users/users.module.js';
     }),
     MailModule,
     AuthModule,
+    CompaniesModule,
     UsersModule,
     JobsModule,
     ApplicationsModule,

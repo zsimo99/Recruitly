@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { AuthUser, CurrentUser } from '../common/auth.guard.js';
-import { Public } from '../common/roles.js';
+import { AllowPending, Public } from '../common/roles.js';
 import { LoginDto, RegisterCandidateDto, RegisterCompanyDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 
@@ -23,7 +23,7 @@ export class AuthController {
     return this.auth.login(dto);
   }
 
-  @Get('me')
+  @AllowPending() @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user.id);
   }

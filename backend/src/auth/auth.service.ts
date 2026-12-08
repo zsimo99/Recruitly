@@ -1,20 +1,46 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnApplicationBootstrap,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcryptjs';
 import { DataSource, Repository } from 'typeorm';
 import { Role } from '../common/roles.js';
 import { Company } from '../companies/company.entity.js';
+import { MailService } from '../mail/mail.service.js';
 import { User } from '../users/user.entity.js';
 import { LoginDto, RegisterCandidateDto, RegisterCompanyDto } from './auth.dto.js';
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly dataSource: DataSource,
     private readonly jwt: JwtService,
+    private readonly mail: MailService,
   ) {}
+
+  /** Creates the platform admin from ADMIN_EMAIL / ADMIN_PASSWORD if it does not exist yet. */
+  async onApplicationBootstrap() {
+    const email = process.env.ADMIN_EMAIL?.toLowerCase();
+    const password = process.env.ADMIN_PASSWORD;
+    if (!email || !password) {
+      this.logger.warn('ADMIN_EMAIL / ADMIN_PASSWORD not set: no platform admin to approve companies');
+      return;
+    }
+    if (await this.users.existsBy({ email })) return;
+    await this.users.save(
+      this.users.create({ name: 'Administrator', email, passwordHash: await AuthService.hash(password), role: Role.Admin }),
+    );
+    this.logger.log(`Created platform admin ${email}`);
+  }
 
   static hash(password: string) {
     return bcrypt.hash(password, 10);
@@ -40,7 +66,7 @@ export class AuthService {
     return this.issue(user);
   }
 
-  /** Creates a company and its first admin account in one transaction. */
+  /** Creates a pending company and its owner account in one transaction, then notifies the platform admins. */
   async registerCompany(dto: RegisterCompanyDto) {
     await this.ensureEmailFree(dto.email);
     const passwordHash = await AuthService.hash(dto.password);
@@ -51,11 +77,21 @@ export class AuthService {
           name: dto.name,
           email: dto.email.toLowerCase(),
           passwordHash,
-          role: Role.Admin,
+          role: Role.Company,
           companyId: company.id,
         }),
       );
     });
+    const admins = await this.users.findBy({ role: Role.Admin });
+    await Promise.all(
+      admins.map((a) =>
+        this.mail.send(
+          a.email,
+          `New company awaiting approval: ${dto.companyName}`,
+          `${dto.name} <${user.email}> registered "${dto.companyName}". Review it in the admin dashboard.`,
+        ),
+      ),
+    );
     return this.issue(user);
   }
 
@@ -76,9 +112,9 @@ export class AuthService {
     return user;
   }
 
+  /** Returns a token and the user, with their company (and its approval status) when they have one. */
   private async issue(user: User) {
     const token = await this.jwt.signAsync({ sub: user.id, role: user.role, companyId: user.companyId });
-    const { passwordHash: _, ...safe } = user;
-    return { token, user: safe };
+    return { token, user: await this.me(user.id) };
   }
 }

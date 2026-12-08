@@ -1,11 +1,12 @@
 'use client';
 
-export type Role = 'admin' | 'recruiter' | 'candidate';
+export type Role = 'admin' | 'company' | 'recruiter' | 'candidate';
+export type CompanyStatus = 'pending' | 'approved' | 'rejected';
 export const STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'] as const;
 export type Stage = (typeof STAGES)[number];
 
-export interface User { id: string; name: string; email: string; role: Role; companyId: string | null }
-export interface Company { id: string; name: string }
+export interface Company { id: string; name: string; status: CompanyStatus; createdAt?: string; users?: User[] }
+export interface User { id: string; name: string; email: string; role: Role; companyId: string | null; company?: Company | null }
 export interface Job { id: string; title: string; description: string; location: string; status: 'open' | 'closed'; company?: Company }
 export interface Interview { id: string; scheduledAt: string; durationMinutes: number; location: string; application?: Application }
 export interface Application {
@@ -24,6 +25,9 @@ export const session = {
   },
   save(token: string, user: User) {
     localStorage.setItem(TOKEN, token);
+    localStorage.setItem(USER, JSON.stringify(user));
+  },
+  update(user: User) {
     localStorage.setItem(USER, JSON.stringify(user));
   },
   clear() {

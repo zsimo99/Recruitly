@@ -27,9 +27,10 @@ export default function RegisterPage() {
     <form onSubmit={submit}>
       <h1>Sign up</h1>
       <div className="row">
-        <label><input type="radio" checked={!asCompany} onChange={() => setAsCompany(false)} /> I'm looking for a job</label>
-        <label><input type="radio" checked={asCompany} onChange={() => setAsCompany(true)} /> I'm hiring</label>
+        <label><input type="radio" checked={!asCompany} onChange={() => setAsCompany(false)} /> User — I'm looking for a job</label>
+        <label><input type="radio" checked={asCompany} onChange={() => setAsCompany(true)} /> Company — I'm hiring</label>
       </div>
+      {asCompany && <p className="muted">Company accounts are reviewed by an administrator before you can post jobs.</p>}
       {asCompany && <input name="companyName" placeholder="Company name" required />}
       <input name="name" placeholder="Your name" required />
       <input name="email" type="email" placeholder="Email" required />

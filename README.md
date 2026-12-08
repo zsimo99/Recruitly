@@ -11,14 +11,16 @@ Recruitment management SaaS connecting recruiters and candidates.
 
 ## Features
 
-- **Companies & accounts** — a company signs up with its first **admin**; admins add **recruiters** and other admins. **Candidates** sign up on their own.
+- **Register as a user or a company** — a *user* (candidate) looks for jobs; a *company* account is a user who owns a company.
+- **Company approval** — new companies start **pending**. Until the platform **admin** approves them they can't post jobs, add recruiters or see candidates (they see an "awaiting approval" screen). The admin is emailed about each new company, and the owner is emailed when it's approved or rejected. Rejected companies' jobs disappear from the board.
+- **Teams** — an approved company adds **recruiter** accounts.
 - **Job listings** — staff create, edit, close and reopen jobs; open jobs appear on the public job board.
 - **Applications & CV uploads** — candidates apply with a PDF/DOC/DOCX CV (max 5 MB) and an optional cover letter. One application per job.
 - **Pipeline** — `applied → screening → interview → offer → hired / rejected`, shown as a board per job.
 - **Interview scheduling** — staff schedule interviews; the application moves to *interview* automatically.
 - **Email notifications** — application received (candidate), new application (company staff), stage changed and interview scheduled (candidate).
 
-Every staff endpoint is scoped to the caller's company; candidates only see their own applications.
+Roles: `admin` (platform), `company` (company owner), `recruiter` (company staff), `candidate`. "Staff" below means company or recruiter, and only works once the company is approved. Every staff endpoint is scoped to the caller's company; candidates only see their own applications.
 
 ## Run with Docker
 
@@ -29,6 +31,7 @@ docker compose up --build
 - App: http://localhost:3000
 - API: http://localhost:4000/api
 - Mailpit inbox (every email sent): http://localhost:8025
+- Platform admin login: `admin@hireflow.local` / `admin12345` (override with `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
 
 ## Run locally
 
@@ -57,8 +60,10 @@ All routes are under `/api`. Send `Authorization: Bearer <token>` except on publ
 | `POST /auth/register` | public | Candidate sign-up |
 | `POST /auth/register-company` | public | Company + admin sign-up |
 | `POST /auth/login` | public | Returns `{ token, user }` |
-| `GET /auth/me` | any | Current user |
-| `GET /users`, `POST /users` | admin | List / add company admins and recruiters |
+| `GET /auth/me` | any | Current user, with company and its approval status |
+| `GET /admin/companies?status=` | admin | Company sign-ups (`pending`, `approved`, `rejected`) |
+| `PATCH /admin/companies/:id` | admin | Approve or reject (`{ "status": "approved" }`) |
+| `GET /users`, `POST /users` | company | List / add recruiters |
 | `GET /jobs`, `GET /jobs/:id` | public | Open jobs / job detail |
 | `GET /jobs/company` | staff | All of the company's jobs |
 | `POST /jobs`, `PATCH /jobs/:id` | staff | Create / update (incl. `status`) |

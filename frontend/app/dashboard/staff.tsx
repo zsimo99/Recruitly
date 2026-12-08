@@ -30,7 +30,7 @@ export default function StaffDashboard({ user }: { user: User }) {
 
   return (
     <>
-      <h1>Recruiting</h1>
+      <h1>{user.company?.name ?? 'Recruiting'}</h1>
       {error && <p className="error">{error}</p>}
 
       <div className="card">
@@ -54,7 +54,7 @@ export default function StaffDashboard({ user }: { user: User }) {
       </div>
 
       {selected && <Pipeline key={selected.id} job={selected} />}
-      {user.role === 'admin' && <Team />}
+      {user.role === 'company' && <Team />}
     </>
   );
 }
@@ -150,15 +150,11 @@ function Team() {
       <h3>Team</h3>
       {members.map((m) => <div key={m.id}>{m.name} <span className="muted">{m.email} · {m.role}</span></div>)}
       <details style={{ marginTop: '.8rem' }}>
-        <summary>Add a team member</summary>
+        <summary>Add a recruiter</summary>
         <form onSubmit={add}>
           <input name="name" placeholder="Name" required />
           <input name="email" type="email" placeholder="Email" required />
           <input name="password" type="password" placeholder="Temporary password" minLength={8} required />
-          <select name="role" defaultValue="recruiter">
-            <option value="recruiter">Recruiter</option>
-            <option value="admin">Admin</option>
-          </select>
           <button>Add</button>
           {error && <p className="error">{error}</p>}
         </form>

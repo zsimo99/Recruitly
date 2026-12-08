@@ -16,3 +16,8 @@ button.link { background: none; color: var(--accent); padding: 0; }
 .board h4 { margin: 0 0 .4rem; text-transform: capitalize; }
 .board .card { padding: .6rem; font-size: .9em; }
 .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+button.danger { background: #b42318; }
+.badge { font-size: .75em; padding: .1rem .45rem; border-radius: 999px; background: #eef0f3; text-transform: capitalize; }
+.badge.pending { background: #fff4d6; color: #8a5a00; }
+.badge.approved { background: #dcf5e4; color: #146c2e; }
+.badge.rejected { background: #fde2df; color: #b42318; }

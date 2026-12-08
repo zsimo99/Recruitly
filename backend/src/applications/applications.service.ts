@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuthUser } from '../common/auth.guard.js';
 import { Role } from '../common/roles.js';
+import { CompanyStatus } from '../companies/company.entity.js';
 import { Job, JobStatus } from '../jobs/job.entity.js';
 import { MailService } from '../mail/mail.service.js';
 import { User } from '../users/user.entity.js';
@@ -19,7 +20,7 @@ export class ApplicationsService {
 
   async apply(me: AuthUser, jobId: string, cv: Express.Multer.File, coverLetter = '') {
     const job = await this.jobs.findOne({ where: { id: jobId }, relations: { company: true } });
-    if (!job || job.status !== JobStatus.Open) throw new NotFoundException('Job not found or closed');
+    if (!job || job.status !== JobStatus.Open || job.company.status !== CompanyStatus.Approved) throw new NotFoundException('Job not found or closed');
     if (await this.apps.existsBy({ jobId, candidateId: me.id })) {
       throw new ConflictException('You already applied to this job');
     }

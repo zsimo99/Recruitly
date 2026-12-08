@@ -4,6 +4,7 @@ import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { Repository } from 'typeorm';
 import { AuthUser, CurrentUser } from '../common/auth.guard.js';
 import { Public, Roles, STAFF } from '../common/roles.js';
+import { CompanyStatus } from '../companies/company.entity.js';
 import { Job, JobStatus } from './job.entity.js';
 
 class CreateJobDto {
@@ -27,7 +28,7 @@ export class JobsController {
   @Public() @Get()
   listOpen() {
     return this.jobs.find({
-      where: { status: JobStatus.Open },
+      where: { status: JobStatus.Open, company: { status: CompanyStatus.Approved } },
       relations: { company: true },
       order: { createdAt: 'DESC' },
     });
@@ -41,7 +42,10 @@ export class JobsController {
 
   @Public() @Get(':id')
   async get(@Param('id', ParseUUIDPipe) id: string) {
-    const job = await this.jobs.findOne({ where: { id }, relations: { company: true } });
+    const job = await this.jobs.findOne({
+      where: { id, company: { status: CompanyStatus.Approved } },
+      relations: { company: true },
+    });
     if (!job) throw new NotFoundException();
     return job;
   }
