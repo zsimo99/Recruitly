@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: hireflow
+      POSTGRES_PASSWORD: hireflow
+      POSTGRES_DB: hireflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hireflow"]
+      interval: 5s
+      retries: 10
+
+  # Catches every outgoing email; inbox UI at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://hireflow:hireflow@db:5432/hireflow
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      # Platform admin who approves companies; created on first start.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@hireflow.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      # Seeds sample companies, jobs and candidates plus one-click demo logins
+      # (password demo1234) on first start. DEMO_MODE=false for a clean install.
+      DEMO_MODE: ${DEMO_MODE:-true}
+      CORS_ORIGIN: http://localhost:3000
+      UPLOAD_DIR: /data/uploads
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_FROM: "HireFlow <no-reply@hireflow.local>"
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:
