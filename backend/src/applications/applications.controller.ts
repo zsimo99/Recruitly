@@ -66,6 +66,11 @@ export class ApplicationsController {
     return this.apps.listForJob(me, jobId);
   }
 
+  @Roles(...STAFF) @Get('applications')
+  listForCompany(@CurrentUser() me: AuthUser) {
+    return this.apps.listForCompany(me);
+  }
+
   @Roles(Role.Candidate) @Get('applications/mine')
   listMine(@CurrentUser() me: AuthUser) {
     return this.apps.listMine(me);

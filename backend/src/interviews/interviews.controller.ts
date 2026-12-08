@@ -54,7 +54,7 @@ export class InterviewsController {
         : { application: { job: { companyId: me.companyId! } } };
     return this.interviews.find({
       where: { ...scope, scheduledAt: MoreThanOrEqual(new Date()) },
-      relations: { application: { job: true, candidate: true } },
+      relations: { application: { job: { company: true }, candidate: true } },
       order: { scheduledAt: 'ASC' },
     });
   }

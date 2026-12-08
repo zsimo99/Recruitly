@@ -28,6 +28,9 @@ services:
       # Platform admin who approves companies; created on first start.
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@hireflow.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      # Seeds sample companies, jobs and candidates plus one-click demo logins
+      # (password demo1234) on first start. DEMO_MODE=false for a clean install.
+      DEMO_MODE: ${DEMO_MODE:-true}
       CORS_ORIGIN: http://localhost:3000
       UPLOAD_DIR: /data/uploads
       SMTP_HOST: mailpit

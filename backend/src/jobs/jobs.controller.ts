@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { AuthUser, CurrentUser } from '../common/auth.guard.js';
 import { Public, Roles, STAFF } from '../common/roles.js';
 import { CompanyStatus } from '../companies/company.entity.js';
+import { Application } from '../applications/application.entity.js';
 import { Job, JobStatus } from './job.entity.js';
 
 class CreateJobDto {
@@ -22,7 +23,10 @@ class UpdateJobDto {
 
 @Controller('jobs')
 export class JobsController {
-  constructor(@InjectRepository(Job) private readonly jobs: Repository<Job>) {}
+  constructor(
+    @InjectRepository(Job) private readonly jobs: Repository<Job>,
+    @InjectRepository(Application) private readonly apps: Repository<Application>,
+  ) {}
 
   /** Public job board: open listings from every company. */
   @Public() @Get()
@@ -34,10 +38,20 @@ export class JobsController {
     });
   }
 
-  /** All listings (open and closed) of the caller's company. */
+  /** All listings (open and closed) of the caller's company, with their applicant counts. */
   @Roles(...STAFF) @Get('company')
-  listCompany(@CurrentUser() me: AuthUser) {
-    return this.jobs.find({ where: { companyId: me.companyId! }, order: { createdAt: 'DESC' } });
+  async listCompany(@CurrentUser() me: AuthUser) {
+    const jobs = await this.jobs.find({ where: { companyId: me.companyId! }, order: { createdAt: 'DESC' } });
+    const counts: { jobId: string; count: number }[] = await this.apps
+      .createQueryBuilder('a')
+      .select('a.jobId', 'jobId')
+      .addSelect('COUNT(*)::int', 'count')
+      .innerJoin('a.job', 'job')
+      .where('job.companyId = :companyId', { companyId: me.companyId })
+      .groupBy('a.jobId')
+      .getRawMany();
+    const byJob = new Map(counts.map((c) => [c.jobId, c.count]));
+    return jobs.map((job) => ({ ...job, applicationCount: byJob.get(job.id) ?? 0 }));
   }
 
   @Public() @Get(':id')

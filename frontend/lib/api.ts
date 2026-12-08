@@ -2,64 +2,102 @@
 
 export type Role = 'admin' | 'company' | 'recruiter' | 'candidate';
 export type CompanyStatus = 'pending' | 'approved' | 'rejected';
+export type JobStatus = 'open' | 'closed';
 export const STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected'] as const;
 export type Stage = (typeof STAGES)[number];
 
-export interface Company { id: string; name: string; status: CompanyStatus; createdAt?: string; users?: User[] }
-export interface User { id: string; name: string; email: string; role: Role; companyId: string | null; company?: Company | null }
-export interface Job { id: string; title: string; description: string; location: string; status: 'open' | 'closed'; company?: Company }
-export interface Interview { id: string; scheduledAt: string; durationMinutes: number; location: string; application?: Application }
+export interface Company { id: string; name: string; status: CompanyStatus; createdAt: string; users?: User[] }
+export interface User {
+  id: string; name: string; email: string; role: Role; companyId: string | null;
+  company?: Company | null; createdAt?: string;
+}
+export interface Job {
+  id: string; title: string; description: string; location: string; status: JobStatus;
+  companyId: string; company?: Company; createdAt: string; applicationCount?: number;
+}
+export interface Interview {
+  id: string; applicationId: string; scheduledAt: string; durationMinutes: number;
+  location: string; notes: string; application?: Application;
+}
 export interface Application {
-  id: string; stage: Stage; coverLetter: string; cvOriginalName: string; createdAt: string;
-  job?: Job; candidate?: User; interviews?: Interview[];
+  id: string; jobId: string; candidateId: string; stage: Stage; coverLetter: string;
+  cvOriginalName: string; createdAt: string; job?: Job; candidate?: User; interviews?: Interview[];
+}
+export interface DemoInfo { enabled: boolean; password?: string; accounts?: { role: Role; name: string; email: string }[] }
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
 }
 
 const TOKEN = 'hireflow.token';
 const USER = 'hireflow.user';
+export const SIGNED_OUT_EVENT = 'hireflow:signed-out';
 
-export const session = {
-  get user(): User | null {
+export const storage = {
+  token: () => (typeof window === 'undefined' ? null : localStorage.getItem(TOKEN)),
+  user(): User | null {
     if (typeof window === 'undefined') return null;
-    const raw = localStorage.getItem(USER);
-    return raw ? JSON.parse(raw) : null;
+    try {
+      return JSON.parse(localStorage.getItem(USER) ?? 'null');
+    } catch {
+      return null;
+    }
   },
   save(token: string, user: User) {
     localStorage.setItem(TOKEN, token);
     localStorage.setItem(USER, JSON.stringify(user));
   },
-  update(user: User) {
-    localStorage.setItem(USER, JSON.stringify(user));
-  },
+  setUser: (user: User) => localStorage.setItem(USER, JSON.stringify(user)),
   clear() {
     localStorage.removeItem(TOKEN);
     localStorage.removeItem(USER);
   },
 };
 
-/** Calls the backend through the /api rewrite. Throws an Error with the API's message on failure. */
+/** Calls the backend through the /api rewrite. Throws ApiError with the API's message on failure. */
 export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  const token = localStorage.getItem(TOKEN);
+  const { json, ...rest } = init;
+  const headers = new Headers(rest.headers);
+  const token = storage.token();
   if (token) headers.set('authorization', `Bearer ${token}`);
-  let body = init.body;
-  if (init.json !== undefined) {
+  let body = rest.body;
+  if (json !== undefined) {
     headers.set('content-type', 'application/json');
-    body = JSON.stringify(init.json);
+    body = JSON.stringify(json);
   }
-  const res = await fetch(`/api${path}`, { ...init, headers, body });
+  const res = await fetch(`/api${path}`, { ...rest, headers, body });
   if (!res.ok) {
+    if (res.status === 401 && token) {
+      storage.clear();
+      window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+    }
     const err = await res.json().catch(() => ({}));
     const msg = Array.isArray(err.message) ? err.message.join(', ') : err.message;
-    throw new Error(msg ?? `Request failed (${res.status})`);
+    throw new ApiError(msg ?? `Request failed (${res.status})`, res.status);
   }
   const type = res.headers.get('content-type') ?? '';
   return (type.includes('json') ? res.json() : res.blob()) as Promise<T>;
 }
 
 /** Downloads a CV (an authenticated request, so a plain link would not work). */
-export async function openCv(app: Application) {
+export async function downloadCv(app: Application) {
   const blob = await api<Blob>(`/applications/${app.id}/cv`);
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: app.cvOriginalName });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: app.cvOriginalName });
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let demoPromise: Promise<DemoInfo> | null = null;
+/** Whether the backend runs in demo mode (cached for the session). */
+export function getDemoInfo() {
+  demoPromise ??= api<DemoInfo>('/demo').catch(() => ({ enabled: false }));
+  return demoPromise;
+}
+
+/** Only allow same-site relative redirects. */
+export function safeNext(next: string | null) {
+  return next && next.startsWith('/') && !next.startsWith('//') ? next : null;
 }

@@ -57,6 +57,15 @@ export class ApplicationsService {
     });
   }
 
+  /** Every application to the caller's company, newest first. */
+  listForCompany(me: AuthUser) {
+    return this.apps.find({
+      where: { job: { companyId: me.companyId! } },
+      relations: { job: true, candidate: true, interviews: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   listMine(me: AuthUser) {
     return this.apps.find({
       where: { candidateId: me.id },
